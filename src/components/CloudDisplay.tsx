@@ -127,7 +127,7 @@ const getWordStyle = (value: number, _maxValue: number, index: number) => {
 const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const [dimensions, setDimensions] = useState({ width: 600, height: 400 });
-    const [positionedWords, setPositionedWords] = useState<PositionedWord[]>([]);
+    const [layoutResult, setLayoutResult] = useState<{ key: string; words: PositionedWord[] }>({ key: '', words: [] });
     const { words, loading, error } = useWords(sessionId);
     const previousWordsRef = useRef<string>('');
 
@@ -434,7 +434,7 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
 
             // V9: 應用碰撞檢測和重新定位
             const noOverlapWords = repositionOverlappingWords(positioned);
-            setPositionedWords(noOverlapWords);
+            setLayoutResult({ key: JSON.stringify(wordsData), words: noOverlapWords });
         });
 
         layout.start();
@@ -750,7 +750,7 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
 
                 {/* V9: SVG 座標系統已調整為 viewBox 中心為原點，所以這裡不需要額外偏移 */}
                 <g>
-                    {words.length > 0 && positionedWords.map((word, index) => {
+                    {layoutResult.key === JSON.stringify(words) && layoutResult.words.map((word, index) => {
                         // Generate animation initial state based on selected animation type
                         const getInitialState = () => {
                             switch (entryAnimation) {
