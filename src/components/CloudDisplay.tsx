@@ -45,7 +45,7 @@ const neonPalette = [
 ];
 
 // V8: 增強的樣式分層系統
-const getWordStyle = (value: number, _maxValue: number, index: number, _totalWords: number) => {
+const getWordStyle = (value: number, _maxValue: number, index: number) => {
 
     // Top 1 - 金色王冠，最大發光，脈動動畫
     if (index === 0 && value > 1) {
@@ -127,7 +127,7 @@ const getWordStyle = (value: number, _maxValue: number, index: number, _totalWor
 const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const [dimensions, setDimensions] = useState({ width: 600, height: 400 });
-    const [positionedWords, setPositionedWords] = useState<PositionedWord[]>([]);
+    const [layoutResult, setLayoutResult] = useState<{ key: string; words: PositionedWord[] }>({ key: '', words: [] });
     const { words, loading, error } = useWords(sessionId);
     const previousWordsRef = useRef<string>('');
 
@@ -162,10 +162,7 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
     }, []);
 
     const generateCloud = useCallback((wordsData: AggregatedWord[]) => {
-        if (wordsData.length === 0) {
-            setPositionedWords([]);
-            return;
-        }
+        if (wordsData.length === 0) return;
 
         // Truncate long words to ensure they fit
         const processedWords = wordsData.map(w => ({
@@ -423,7 +420,7 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
 
         layout.on('end', (output) => {
             const positioned: PositionedWord[] = output.map((word, index) => {
-                const style = getWordStyle(word.value || 0, maxValue, index, output.length);
+                const style = getWordStyle(word.value || 0, maxValue, index);
                 return {
                     text: word.text || '',
                     value: word.value || 0,
@@ -437,7 +434,7 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
 
             // V9: 應用碰撞檢測和重新定位
             const noOverlapWords = repositionOverlappingWords(positioned);
-            setPositionedWords(noOverlapWords);
+            setLayoutResult({ key: JSON.stringify(wordsData), words: noOverlapWords });
         });
 
         layout.start();
@@ -753,7 +750,7 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
 
                 {/* V9: SVG 座標系統已調整為 viewBox 中心為原點，所以這裡不需要額外偏移 */}
                 <g>
-                    {positionedWords.map((word, index) => {
+                    {layoutResult.key === JSON.stringify(words) && layoutResult.words.map((word, index) => {
                         // Generate animation initial state based on selected animation type
                         const getInitialState = () => {
                             switch (entryAnimation) {

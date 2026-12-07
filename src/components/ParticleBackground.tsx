@@ -50,16 +50,17 @@ const ParticleBackground = ({
 
     // Animation loop with frame skipping for performance
     const animate = useCallback((ctx: CanvasRenderingContext2D, width: number, height: number) => {
+        const animateFrame = () => {
         // V8 Performance: Skip frames when page is not visible
         if (!isVisibleRef.current) {
-            animationIdRef.current = requestAnimationFrame(() => animate(ctx, width, height));
+            animationIdRef.current = requestAnimationFrame(animateFrame);
             return;
         }
 
         // V8 Performance: Frame skipping - render every 2nd frame
         frameCountRef.current++;
         if (frameCountRef.current % 2 !== 0) {
-            animationIdRef.current = requestAnimationFrame(() => animate(ctx, width, height));
+            animationIdRef.current = requestAnimationFrame(animateFrame);
             return;
         }
 
@@ -131,7 +132,9 @@ const ParticleBackground = ({
             }
         });
 
-        animationIdRef.current = requestAnimationFrame(() => animate(ctx, width, height));
+        animationIdRef.current = requestAnimationFrame(animateFrame);
+        };
+        animateFrame();
     }, [particleColor, lineColor, connectionDistance]);
 
     useEffect(() => {
