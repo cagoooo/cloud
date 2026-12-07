@@ -21,7 +21,7 @@ export interface ThemeColors {
     blobTertiary: string;
 }
 
-export const themes: Record<ThemeType, ThemeColors> = {
+const themes: Record<ThemeType, ThemeColors> = {
     dark: {
         background: '#0a0a14',
         backgroundSecondary: '#16162a',
