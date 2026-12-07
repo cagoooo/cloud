@@ -162,10 +162,7 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
     }, []);
 
     const generateCloud = useCallback((wordsData: AggregatedWord[]) => {
-        if (wordsData.length === 0) {
-            setPositionedWords([]);
-            return;
-        }
+        if (wordsData.length === 0) return;
 
         // Truncate long words to ensure they fit
         const processedWords = wordsData.map(w => ({
@@ -446,11 +443,8 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
     useEffect(() => {
         const wordsKey = JSON.stringify(words);
         if (wordsKey !== previousWordsRef.current) {
-            const frame = requestAnimationFrame(() => {
-                previousWordsRef.current = wordsKey;
-                generateCloud(words);
-            });
-            return () => cancelAnimationFrame(frame);
+            previousWordsRef.current = wordsKey;
+            generateCloud(words);
         }
     }, [words, generateCloud]);
 
@@ -756,7 +750,7 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
 
                 {/* V9: SVG 座標系統已調整為 viewBox 中心為原點，所以這裡不需要額外偏移 */}
                 <g>
-                    {positionedWords.map((word, index) => {
+                    {words.length > 0 && positionedWords.map((word, index) => {
                         // Generate animation initial state based on selected animation type
                         const getInitialState = () => {
                             switch (entryAnimation) {
