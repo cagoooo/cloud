@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, type ReactNode } from 'react';
+import { ThemeContext } from './themeState';
 
 export type ThemeType = 'dark' | 'light' | 'cyberpunk' | 'sunset';
 
@@ -88,14 +89,6 @@ const themes: Record<ThemeType, ThemeColors> = {
     },
 };
 
-interface ThemeContextType {
-    theme: ThemeType;
-    colors: ThemeColors;
-    setTheme: (theme: ThemeType) => void;
-}
-
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
-
 const STORAGE_KEY = 'wordcloud_theme';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -150,12 +143,4 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             {children}
         </ThemeContext.Provider>
     );
-}
-
-export function useTheme(): ThemeContextType {
-    const context = useContext(ThemeContext);
-    if (!context) {
-        throw new Error('useTheme must be used within a ThemeProvider');
-    }
-    return context;
 }
