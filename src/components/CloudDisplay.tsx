@@ -446,8 +446,11 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
     useEffect(() => {
         const wordsKey = JSON.stringify(words);
         if (wordsKey !== previousWordsRef.current) {
-            previousWordsRef.current = wordsKey;
-            generateCloud(words);
+            const frame = requestAnimationFrame(() => {
+                previousWordsRef.current = wordsKey;
+                generateCloud(words);
+            });
+            return () => cancelAnimationFrame(frame);
         }
     }, [words, generateCloud]);
 
