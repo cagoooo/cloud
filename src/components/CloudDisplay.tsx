@@ -45,7 +45,7 @@ const neonPalette = [
 ];
 
 // V8: 增強的樣式分層系統
-const getWordStyle = (value: number, _maxValue: number, index: number, _totalWords: number) => {
+const getWordStyle = (value: number, _maxValue: number, index: number) => {
 
     // Top 1 - 金色王冠，最大發光，脈動動畫
     if (index === 0 && value > 1) {
@@ -423,7 +423,7 @@ const CloudDisplay = ({ sessionId }: CloudDisplayProps) => {
 
         layout.on('end', (output) => {
             const positioned: PositionedWord[] = output.map((word, index) => {
-                const style = getWordStyle(word.value || 0, maxValue, index, output.length);
+                const style = getWordStyle(word.value || 0, maxValue, index);
                 return {
                     text: word.text || '',
                     value: word.value || 0,
